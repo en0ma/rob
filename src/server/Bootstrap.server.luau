@@ -182,6 +182,55 @@ arch.CanTouch = false
 arch.CanQuery = false
 sign(arch, "THE RESONANT ARCHIVE")
 local archSign = arch:FindFirstChildOfClass("BillboardGui")
+local archArt = Instance.new("Model")
+archArt.Name = "ResonantArchiveArt"
+archArt.Parent = world
+local function archPiece(name: string, size: Vector3, frame: CFrame, color: Color3, material: Enum.Material)
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Size = size
+	p.CFrame = frame
+	p.Color = color
+	p.Material = material
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanTouch = false
+	p.CanQuery = false
+	p.Parent = archArt
+end
+
+local center = Vector3.new(64, 0, -18)
+for _, side in { -1, 1 } do
+	local offset = center + Vector3.new(side * 3, 0, 0)
+	archPiece("StoneFoot", Vector3.new(2, 0.6, 2), CFrame.new(offset), teal, Enum.Material.Slate)
+	archPiece(
+		"EngravedColumn",
+		Vector3.new(0.9, 5.8, 0.9),
+		CFrame.new(offset + Vector3.new(0, 3, 0)),
+		teal,
+		Enum.Material.Slate
+	)
+	archPiece(
+		"GoldenBand",
+		Vector3.new(1.1, 0.25, 1.1),
+		CFrame.new(offset + Vector3.new(0, 4.6, 0)),
+		amber,
+		Enum.Material.Metal
+	)
+end
+for i = 0, 8 do
+	local angle = i * math.pi / 8
+	local offset = Vector3.new(math.cos(angle) * 3, 5.8 + math.sin(angle) * 2.3, 0)
+	local frame = CFrame.new(center + offset) * CFrame.Angles(0, 0, angle - math.pi / 2)
+	archPiece("ArchStone", Vector3.new(1.2, 0.9, 1), frame, teal, Enum.Material.Slate)
+end
+archPiece(
+	"Keystone",
+	Vector3.new(0.7, 0.7, 0.7),
+	CFrame.new(center + Vector3.new(0, 7.8, 0)) * CFrame.Angles(0, 0, math.rad(45)),
+	amber,
+	Enum.Material.Neon
+)
 
 local function syncPuzzle()
 	west.Color = if puzzle.solved or puzzle.first == "west" then amber else teal
@@ -189,6 +238,7 @@ local function syncPuzzle()
 	westPrompt.Enabled = not puzzle.solved and not state.complete
 	eastPrompt.Enabled = not puzzle.solved and not state.complete
 	arch.Transparency = if puzzle.solved then 0.15 else 1
+	Art.visible(archArt, puzzle.solved)
 	if archSign then
 		archSign.Enabled = puzzle.solved
 	end

@@ -60,7 +60,10 @@ local function save(profile: Profile)
 end
 
 local function load(player: Player)
-	if profiles[player.UserId] then
+	local existing = profiles[player.UserId]
+	if existing then
+		existing.player = player
+		publish(existing)
 		return
 	end
 	local profile: Profile = {
@@ -131,7 +134,7 @@ Players.PlayerRemoving:Connect(function(player)
 	local profile = profiles[player.UserId]
 	if profile then
 		drain(profile, 8)
-		if not profile.dirty and not profile.saving then
+		if profile.player == player and not profile.dirty and not profile.saving then
 			profiles[player.UserId] = nil
 		end
 	end
