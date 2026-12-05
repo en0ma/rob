@@ -4,7 +4,7 @@ from math import isfinite
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LIMITS = {"fog_watcher.obj": 8000}
+LIMITS = {"fog_watcher.obj": 8000, "courier_lantern.obj": 8000, "lost_clock.obj": 8000}
 
 
 def cross(a, b, c):

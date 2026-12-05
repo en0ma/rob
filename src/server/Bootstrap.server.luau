@@ -5,6 +5,7 @@ local Lighting = game:GetService("Lighting")
 
 local Rules = require(ReplicatedStorage.Shared.ExpeditionRules)
 local Art = require(script.Parent.EnvironmentArt)
+local Lantern = require(script.Parent.CourierLantern)
 local Aim = require(ReplicatedStorage.Shared.LanternAim)
 local Watcher = require(script.Parent.FogWatcher)
 local Puzzle = require(ReplicatedStorage.Shared.ResonancePuzzle)
@@ -185,7 +186,13 @@ local archSign = arch:FindFirstChildOfClass("BillboardGui")
 local archArt = Instance.new("Model")
 archArt.Name = "ResonantArchiveArt"
 archArt.Parent = world
-local function archPiece(name: string, size: Vector3, frame: CFrame, color: Color3, material: Enum.Material)
+local function archPiece(
+	name: string,
+	size: Vector3,
+	frame: CFrame,
+	color: Color3,
+	material: Enum.Material
+)
 	local p = Instance.new("Part")
 	p.Name = name
 	p.Size = size
@@ -461,6 +468,7 @@ local function onCharacter(player: Player, character: Model)
 	lamp.Range = 15
 	lamp.Brightness = 2
 	lamp.Parent = root
+	Lantern.attach(root)
 	local beam = Instance.new("SpotLight")
 	beam.Name = "LanternBeam"
 	beam.Face = Enum.NormalId.Front

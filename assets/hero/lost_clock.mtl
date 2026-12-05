@@ -1,0 +1,5 @@
+newmtl AntiqueBrass
+Kd 0.58 0.38 0.16
+Ks 0.45 0.32 0.18
+Ns 48
+illum 2

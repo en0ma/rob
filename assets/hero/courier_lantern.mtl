@@ -1,0 +1,5 @@
+newmtl WarmBrass
+Kd 0.68 0.45 0.19
+Ks 0.55 0.43 0.24
+Ns 64
+illum 2
