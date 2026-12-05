@@ -75,6 +75,13 @@ local function onIsland(p: Vector3): boolean
 	return p.X >= 49 and p.X <= 79 and math.abs(p.Z) <= 21 and p.Y > 0 and p.Y < 12
 end
 
+local function canReach(position: Vector3, root: BasePart): boolean
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { root.Parent :: Model }
+	return workspace:Raycast(position, root.Position - position, params) == nil
+end
+
 local function illuminated(position: Vector3, carrier: number): boolean
 	for _, player in Players:GetPlayers() do
 		local root = rootOf(player)
@@ -122,7 +129,10 @@ function Watcher.start(
 			local active = root ~= nil and onIsland((root :: BasePart).Position)
 			local target = if active then (root :: BasePart).Position else home
 			local delta = Vector3.new(target.X - position.X, 0, target.Z - position.Z)
-			local distance = delta.Magnitude
+			local distance = (target - position).Magnitude
+			if root and active and not canReach(position, root) then
+				distance = math.huge
+			end
 			local lit = if active and id then illuminated(position, id) else false
 			local caught = Fog.step(state, dt, active, lit, distance)
 			if state.mode ~= lastMode then
