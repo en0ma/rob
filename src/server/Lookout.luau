@@ -34,12 +34,40 @@ function Lookout.create(
 		p.Parent = group
 		return p
 	end
-	piece("Walkway", Vector3.new(10, 1, 7), Vector3.new(84, -0.5, -3), wood, Enum.Material.Wood, true)
-	piece("Terrace", Vector3.new(14, 2, 18), Vector3.new(95, -1, -3), stone, Enum.Material.Slate, true)
+	piece(
+		"Walkway",
+		Vector3.new(10, 1, 7),
+		Vector3.new(84, -0.5, -3),
+		wood,
+		Enum.Material.Wood,
+		true
+	)
+	piece(
+		"Terrace",
+		Vector3.new(14, 2, 18),
+		Vector3.new(95, -1, -3),
+		stone,
+		Enum.Material.Slate,
+		true
+	)
 	for _, z in { -11.5, 5.5 } do
-		piece("GuardRail", Vector3.new(14, 2, 0.4), Vector3.new(95, 1, z), wood, Enum.Material.Wood, true)
+		piece(
+			"GuardRail",
+			Vector3.new(14, 2, 0.4),
+			Vector3.new(95, 1, z),
+			wood,
+			Enum.Material.Wood,
+			true
+		)
 	end
-	piece("OuterRail", Vector3.new(0.4, 2, 18), Vector3.new(101.8, 1, -3), wood, Enum.Material.Wood, true)
+	piece(
+		"OuterRail",
+		Vector3.new(0.4, 2, 18),
+		Vector3.new(101.8, 1, -3),
+		wood,
+		Enum.Material.Wood,
+		true
+	)
 	local marker = piece(
 		"CartographerStone",
 		Vector3.new(2, 5, 2),
@@ -48,7 +76,14 @@ function Lookout.create(
 		Enum.Material.Slate,
 		true
 	)
-	piece("Rune", Vector3.new(0.15, 1.5, 1), Vector3.new(93.94, 3.4, -3), gold, Enum.Material.Neon, false)
+	piece(
+		"Rune",
+		Vector3.new(0.15, 1.5, 1),
+		Vector3.new(93.94, 3.4, -3),
+		gold,
+		Enum.Material.Neon,
+		false
+	)
 	local action = prompt(marker, "Read inscription", "Cartographer's lookout")
 	action.Triggered:Connect(function(player)
 		if near(player, marker) then

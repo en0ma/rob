@@ -40,7 +40,8 @@ local title = label(14, 40, "THE WANDERING TOWN", 22)
 title.TextColor3 = Color3.fromRGB(255, 195, 106)
 local story = "When the roads forgot their names, the town learned to walk."
 label(58, 56, story, 18)
-local instruction = "Face a beacon to focus your lantern. Recover the lost clock and return it to the bell."
+local instruction =
+	"Face a beacon to focus your lantern. Recover the lost clock and return it to the bell."
 label(118, 72, instruction, 16)
 
 local start = Instance.new("TextButton")
