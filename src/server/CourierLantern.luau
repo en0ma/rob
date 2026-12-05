@@ -36,15 +36,33 @@ function Lantern.attach(root: BasePart)
 		weld.Part1 = p
 		weld.Parent = p
 	end
-	piece("Base", Vector3.new(0.65, 0.13, 0.65), Vector3.new(0, -0.42, 0), brass, Enum.Material.Metal)
+	piece(
+		"Base",
+		Vector3.new(0.65, 0.13, 0.65),
+		Vector3.new(0, -0.42, 0),
+		brass,
+		Enum.Material.Metal
+	)
 	piece("Glass", Vector3.new(0.43, 0.65, 0.43), Vector3.zero, gold, Enum.Material.Neon)
 	piece("Cap", Vector3.new(0.65, 0.15, 0.65), Vector3.new(0, 0.42, 0), brass, Enum.Material.Metal)
 	for _, x in { -0.25, 0.25 } do
 		for _, z in { -0.25, 0.25 } do
-			piece("Cage", Vector3.new(0.065, 0.76, 0.065), Vector3.new(x, 0, z), dark, Enum.Material.Metal)
+			piece(
+				"Cage",
+				Vector3.new(0.065, 0.76, 0.065),
+				Vector3.new(x, 0, z),
+				dark,
+				Enum.Material.Metal
+			)
 		end
 	end
-	piece("Handle", Vector3.new(0.4, 0.08, 0.1), Vector3.new(0, 0.58, 0), brass, Enum.Material.Metal)
+	piece(
+		"Handle",
+		Vector3.new(0.4, 0.08, 0.1),
+		Vector3.new(0, 0.58, 0),
+		brass,
+		Enum.Material.Metal
+	)
 	model.Parent = root
 end
 
