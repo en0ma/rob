@@ -73,7 +73,7 @@ end)
 local entries: { [string]: TextButton } = {}
 for i, skin in Catalog.skins do
 	local row = button(panel, skin.id)
-	row.Position = UDim2.new(0, 12, 0, 50 + (i - 1) * 57)
+	row.Position = UDim2.fromOffset(12, 50 + (i - 1) * 57)
 	row.Size = UDim2.new(1, -24, 0, 51)
 	entries[skin.id] = row
 	local swatch = Instance.new("Frame")
