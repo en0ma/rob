@@ -7,6 +7,10 @@ local Rules = require(ReplicatedStorage.Shared.ExpeditionRules)
 local Art = require(script.Parent.EnvironmentArt)
 local Aim = require(ReplicatedStorage.Shared.LanternAim)
 local Watcher = require(script.Parent.FogWatcher)
+local Puzzle = require(ReplicatedStorage.Shared.ResonancePuzzle)
+local JournalService = require(script.Parent.JournalService)
+local puzzle = Puzzle.new()
+local contributors: { [number]: boolean } = {}
 local state = Rules.new()
 local restored = 0
 local memories = 0
@@ -165,6 +169,68 @@ local clock = part("ClockFace", Vector3.new(4, 4, 0.5), Vector3.new(-20, 10, 15.
 clock.CanCollide = false
 local towerArt = Art.tower(world, Vector3.new(-20, 0, 12))
 
+local west = part("WestResonator", Vector3.new(2, 4, 2), Vector3.new(52, 2, -7), teal)
+local east = part("EastResonator", Vector3.new(2, 4, 2), Vector3.new(76, 2, 9), teal)
+sign(west, "RESONANCE I\\nFocus lantern")
+sign(east, "RESONANCE II\\nFocus lantern")
+local westPrompt = prompt(west, "Focus lantern", "West resonator")
+local eastPrompt = prompt(east, "Focus lantern", "East resonator")
+local arch = part("MemoryArch", Vector3.new(7, 0.3, 6), Vector3.new(64, 0.2, -18), amber)
+arch.Material = Enum.Material.Neon
+arch.CanCollide = false
+arch.CanTouch = false
+arch.CanQuery = false
+sign(arch, "THE RESONANT ARCHIVE")
+local archSign = arch:FindFirstChildOfClass("BillboardGui")
+
+local function syncPuzzle()
+	west.Color = if puzzle.solved or puzzle.first == "west" then amber else teal
+	east.Color = if puzzle.solved or puzzle.first == "east" then amber else teal
+	westPrompt.Enabled = not puzzle.solved and not state.complete
+	eastPrompt.Enabled = not puzzle.solved and not state.complete
+	arch.Transparency = if puzzle.solved then 0.15 else 1
+	if archSign then
+		archSign.Enabled = puzzle.solved
+	end
+	snapshot:SetAttribute("Resonance", puzzle.solved)
+	snapshot:SetAttribute("ResonanceFirst", puzzle.first or "")
+	snapshot:SetAttribute("ResonanceDeadline", puzzle.deadline)
+end
+
+local function resonate(player: Player, name: string, anchor: BasePart)
+	if state.complete or not canIlluminate(player, anchor) then
+		return
+	end
+	if Puzzle.expire(puzzle, workspace:GetServerTimeNow()) then
+		table.clear(contributors)
+	end
+	local result = Puzzle.activate(puzzle, name, workspace:GetServerTimeNow())
+	if result == "armed" then
+		contributors[player.UserId] = true
+		tell(player, "First resonator lit! Focus the other within 18 seconds.")
+	elseif result == "solved" then
+		contributors[player.UserId] = true
+		tell(player, "Archive revealed! Bring the clock home to record it.")
+	end
+	syncPuzzle()
+end
+
+westPrompt.Triggered:Connect(function(player)
+	resonate(player, "west", west)
+end)
+eastPrompt.Triggered:Connect(function(player)
+	resonate(player, "east", east)
+end)
+task.spawn(function()
+	while world.Parent do
+		task.wait(0.25)
+		if Puzzle.expire(puzzle, workspace:GetServerTimeNow()) then
+			table.clear(contributors)
+			syncPuzzle()
+		end
+	end
+end)
+
 local carried: Model? = nil
 local carrierHumanoid: Humanoid? = nil
 local originalSpeed = 16
@@ -192,6 +258,7 @@ local function clearCarry()
 end
 
 local function sync(message: string)
+	syncPuzzle()
 	bridge.Transparency = if state.bridge then 1 else 0.85
 	Art.visible(bridgeArt, state.bridge)
 	bridge.CanCollide = state.bridge
@@ -284,6 +351,15 @@ extractPrompt.Triggered:Connect(function(player)
 	end
 	clearCarry()
 	restored += 1
+	JournalService.award(player, true, state.memory, puzzle.solved)
+	if puzzle.solved then
+		for id in contributors do
+			local member = Players:GetPlayerByUserId(id)
+			if member and member ~= player then
+				JournalService.award(member, false, false, true)
+			end
+		end
+	end
 	if state.memory then
 		memories += 1
 	end
@@ -296,6 +372,8 @@ extractPrompt.Triggered:Connect(function(player)
 			end
 		end
 		state = Rules.new()
+		puzzle = Puzzle.new()
+		table.clear(contributors)
 		sync("Face a beacon and focus your lantern, or follow the free wooden path.")
 	end)
 end)

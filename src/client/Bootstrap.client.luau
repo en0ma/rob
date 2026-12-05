@@ -17,12 +17,12 @@ gui.Parent = player:WaitForChild("PlayerGui")
 
 local panel = Instance.new("Frame")
 panel.Position = UDim2.fromOffset(12, 12)
-panel.Size = UDim2.new(1, -24, 0, 152)
+panel.Size = UDim2.new(1, -24, 0, 204)
 panel.BackgroundColor3 = ink
 panel.BackgroundTransparency = 0.1
 panel.Parent = gui
 local limit = Instance.new("UISizeConstraint")
-limit.MaxSize = Vector2.new(440, 152)
+limit.MaxSize = Vector2.new(440, 204)
 limit.Parent = panel
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 12)
@@ -58,8 +58,27 @@ fill.BorderSizePixel = 0
 fill.Parent = track
 local progress = label(73, 23, 14)
 local message = label(98, 46, 15)
+local journal = label(146, 24, 14)
+local puzzleHint = label(171, 25, 14)
 
 local function render()
+	local count = tonumber(player:GetAttribute("JournalCount")) or 0
+	local suffix = ""
+	if player:GetAttribute("JournalLive") == false then
+		suffix = " (Studio session)"
+	elseif player:GetAttribute("JournalPending") then
+		suffix = " (saving)"
+	elseif not player:GetAttribute("JournalLoaded") then
+		suffix = " (loading)"
+	end
+	journal.Text = string.format("Discovery journal: %d / 3%s", count, suffix)
+	if state:GetAttribute("Resonance") then
+		puzzleHint.Text = "Resonant archive discovered"
+	elseif state:GetAttribute("ResonanceFirst") ~= "" then
+		puzzleHint.Text = "Resonance active: focus the other beacon!"
+	else
+		puzzleHint.Text = "Optional: activate both island resonators"
+	end
 	local light = tonumber(state:GetAttribute("Light")) or 60
 	local restored = tonumber(state:GetAttribute("Restored")) or 0
 	local memories = tonumber(state:GetAttribute("Memories")) or 0
@@ -78,6 +97,11 @@ local function render()
 end
 
 state.AttributeChanged:Connect(render)
+player.AttributeChanged:Connect(function(name)
+	if string.sub(name, 1, 7) == "Journal" then
+		render()
+	end
+end)
 render()
 
 local feedbackVersion = 0

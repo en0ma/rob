@@ -163,7 +163,8 @@ function Watcher.start(
 				heading = direction.Unit
 				local step = heading * math.min(direction.Magnitude, speed * dt)
 				position += step
-				position = Vector3.new(math.clamp(position.X, 50, 78), 3, math.clamp(position.Z, -19, 19))
+				position =
+					Vector3.new(math.clamp(position.X, 50, 78), 3, math.clamp(position.Z, -19, 19))
 			end
 			local bob = math.sin(os.clock() * 2.5) * 0.2
 			local renderAt = position + Vector3.new(0, bob, 0)

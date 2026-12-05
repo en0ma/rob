@@ -15,7 +15,13 @@ function Fog.new(): State
 	return { mode = "Patrol", elapsed = 0 }
 end
 
-function Fog.step(state: State, dt: number, active: boolean, lit: boolean, distance: number): boolean
+function Fog.step(
+	state: State,
+	dt: number,
+	active: boolean,
+	lit: boolean,
+	distance: number
+): boolean
 	dt = math.clamp(dt, 0, 0.25)
 	if not active then
 		state.mode = "Patrol"
