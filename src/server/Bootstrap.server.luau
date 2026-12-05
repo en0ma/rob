@@ -6,6 +6,7 @@ local Lighting = game:GetService("Lighting")
 local Rules = require(ReplicatedStorage.Shared.ExpeditionRules)
 local Art = require(script.Parent.EnvironmentArt)
 local Aim = require(ReplicatedStorage.Shared.LanternAim)
+local Watcher = require(script.Parent.FogWatcher)
 local state = Rules.new()
 local restored = 0
 local memories = 0
@@ -306,6 +307,17 @@ local function drop(player: Player)
 	end
 end
 
+Watcher.start(world, function()
+	return state.carrier
+end, function(player)
+	tell(player, "The Watcher is close! Face it with your lantern or move away.")
+end, function(player)
+	if Rules.drop(state, player.UserId) then
+		clearCarry()
+		sync("The Watcher returned the clock to the island. Light drives it away.")
+	end
+end)
+
 local function onCharacter(player: Player, character: Model)
 	local root = character:WaitForChild("HumanoidRootPart", 10)
 	local humanoid = character:WaitForChild("Humanoid", 10)
@@ -324,7 +336,7 @@ local function onCharacter(player: Player, character: Model)
 	local beam = Instance.new("SpotLight")
 	beam.Name = "LanternBeam"
 	beam.Face = Enum.NormalId.Front
-	beam.Angle = 90
+	beam.Angle = 120
 	beam.Range = 16
 	beam.Color = amber
 	beam.Brightness = 2

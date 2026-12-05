@@ -17,7 +17,16 @@ function Aim.canIlluminate(
 	fz: number,
 	range: number
 ): boolean
-	if not (finite(dx) and finite(dy) and finite(dz) and finite(fx) and finite(fz) and finite(range)) then
+	if
+		not (
+			finite(dx)
+			and finite(dy)
+			and finite(dz)
+			and finite(fx)
+			and finite(fz)
+			and finite(range)
+		)
+	then
 		return false
 	end
 	if range <= 0 or range > Aim.RANGE then
