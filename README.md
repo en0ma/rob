@@ -7,3 +7,6 @@ Install [Rokit](https://github.com/rojo-rbx/rokit), then run `rokit install`. Ru
 
 ## CI
 GitHub Actions checks formatting, lint, real unit tests, and builds a Studio place artifact. Engine testing requires Studio or separate staging universe credentials. No automatic production deployment or paid products enabled.
+
+## Play the Phase 1 graybox
+See [prototype controls and acceptance tests](docs/prototype.md). Download the latest successful CI artifact, open Rob.rbxlx in Roblox Studio and press Play. The game is not published.

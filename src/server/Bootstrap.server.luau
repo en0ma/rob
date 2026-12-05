@@ -1,2 +1,267 @@
 --!strict
-print("Project Rob server ready")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lighting = game:GetService("Lighting")
+
+local Rules = require(ReplicatedStorage.Shared.ExpeditionRules)
+local state = Rules.new()
+local restored = 0
+local memories = 0
+
+local ink = Color3.fromRGB(23, 38, 51)
+local teal = Color3.fromRGB(56, 108, 112)
+local amber = Color3.fromRGB(255, 195, 106)
+local moss = Color3.fromRGB(132, 151, 119)
+local wood = Color3.fromRGB(117, 82, 57)
+
+Lighting.ClockTime = 17.5
+Lighting.Brightness = 2
+Lighting.Ambient = teal
+Lighting.OutdoorAmbient = Color3.fromRGB(105, 122, 139)
+Lighting.FogColor = ink
+Lighting.FogStart = 90
+Lighting.FogEnd = 220
+
+local world = Instance.new("Folder")
+world.Name = "Expedition"
+world.Parent = workspace
+
+local snapshot = Instance.new("Folder")
+snapshot.Name = "ExpeditionState"
+snapshot.Parent = ReplicatedStorage
+
+local function part(name: string, size: Vector3, position: Vector3, color: Color3): Part
+	local object = Instance.new("Part")
+	object.Name = name
+	object.Anchored = true
+	object.Size = size
+	object.Position = position
+	object.Color = color
+	object.Material = Enum.Material.SmoothPlastic
+	object.TopSurface = Enum.SurfaceType.Smooth
+	object.BottomSurface = Enum.SurfaceType.Smooth
+	object.Parent = world
+	return object
+end
+
+local function sign(anchor: BasePart, message: string)
+	local board = Instance.new("BillboardGui")
+	board.Size = UDim2.fromOffset(210, 58)
+	board.StudsOffset = Vector3.new(0, 3.5, 0)
+	board.MaxDistance = 42
+	board.AlwaysOnTop = false
+	board.Parent = anchor
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundColor3 = ink
+	label.BackgroundTransparency = 0.15
+	label.TextColor3 = Color3.fromRGB(240, 222, 192)
+	label.TextWrapped = true
+	label.TextSize = 17
+	label.Font = Enum.Font.GothamBold
+	label.Text = message
+	label.Parent = board
+end
+
+local function prompt(anchor: BasePart, action: string, object: string): ProximityPrompt
+	local interaction = Instance.new("ProximityPrompt")
+	interaction.ActionText = action
+	interaction.ObjectText = object
+	interaction.MaxActivationDistance = 10
+	interaction.RequiresLineOfSight = false
+	interaction.HoldDuration = 0.3
+	interaction.Parent = anchor
+	return interaction
+end
+
+local function near(player: Player, anchor: BasePart): BasePart?
+	local character = player.Character
+	if not character then
+		return nil
+	end
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if not root or not root:IsA("BasePart") or not humanoid or humanoid.Health <= 0 then
+		return nil
+	end
+	if (root.Position - anchor.Position).Magnitude > 12 then
+		return nil
+	end
+	return root
+end
+
+local home = workspace:WaitForChild("Baseplate") :: BasePart
+home.Color = moss
+home.Material = Enum.Material.Grass
+
+part("LostIsland", Vector3.new(32, 2, 44), Vector3.new(64, -1, 0), teal)
+part("SafePathWest", Vector3.new(8, 2, 16), Vector3.new(19, -1, 27), wood)
+part("SafePathEast", Vector3.new(8, 2, 16), Vector3.new(55, -1, 27), wood)
+local safePath = part("SafePath", Vector3.new(44, 2, 8), Vector3.new(37, -1, 33), wood)
+sign(safePath, "THE LONG WAY\nFree, always safe")
+
+local bridge = part("ForgottenBridge", Vector3.new(20, 1, 10), Vector3.new(38, -0.5, 0), amber)
+bridge.Material = Enum.Material.Neon
+local bridgePost = part("BridgePost", Vector3.new(2, 4, 2), Vector3.new(24, 2, -7), wood)
+sign(bridgePost, "FORGOTTEN BRIDGE\n40 light")
+local bridgePrompt = prompt(bridgePost, "Restore", "Bridge")
+
+local memoryPost = part("Memory", Vector3.new(2, 3, 2), Vector3.new(70, 1.5, -12), teal)
+sign(memoryPost, "LOST MEMORY\n30 light")
+local memoryPrompt = prompt(memoryPost, "Reveal", "Memory")
+local relic = part("LostClock", Vector3.new(3, 3, 3), Vector3.new(64, 1.5, 8), amber)
+relic.Shape = Enum.PartType.Ball
+relic.CanCollide = false
+sign(relic, "THE LOST CLOCK")
+local relicPrompt = prompt(relic, "Recover", "Lost clock")
+
+local bell = part("TownBell", Vector3.new(4, 5, 4), Vector3.new(-18, 2.5, -10), wood)
+sign(bell, "TOWN BELL\nReturn the lost clock here")
+local extractPrompt = prompt(bell, "Restore town", "Town bell")
+local tower = part("ClockTower", Vector3.new(6, 12, 6), Vector3.new(-20, 6, 12), wood)
+tower.CanCollide = false
+local clock = part("ClockFace", Vector3.new(4, 4, 0.5), Vector3.new(-20, 10, 15.3), amber)
+clock.CanCollide = false
+
+local carried: Part? = nil
+local function clearCarry()
+	if carried then
+		carried:Destroy()
+		carried = nil
+	end
+end
+
+local function sync(message: string)
+	bridge.Transparency = if state.bridge then 0.15 else 0.85
+	bridge.CanCollide = state.bridge
+	bridgePrompt.Enabled = not state.bridge and not state.complete
+	memoryPost.Color = if state.memory then amber else teal
+	memoryPrompt.Enabled = not state.memory and not state.complete
+	relic.Transparency = if state.carrier or state.complete then 1 else 0
+	relicPrompt.Enabled = state.carrier == nil and not state.complete
+	extractPrompt.Enabled = state.carrier ~= nil and not state.complete
+	tower.Transparency = if restored > 0 then 0 else 1
+	tower.CanCollide = restored > 0
+	clock.Transparency = if restored > 0 then 0 else 1
+	snapshot:SetAttribute("Light", state.light)
+	snapshot:SetAttribute("Carrier", state.carrier or 0)
+	snapshot:SetAttribute("Bridge", state.bridge)
+	snapshot:SetAttribute("Memory", state.memory)
+	snapshot:SetAttribute("Complete", state.complete)
+	snapshot:SetAttribute("Restored", restored)
+	snapshot:SetAttribute("Memories", memories)
+	snapshot:SetAttribute("Message", message)
+end
+
+bridgePrompt.Triggered:Connect(function(player)
+	if not near(player, bridgePost) then
+		return
+	end
+	if Rules.illuminate(state, "bridge") then
+		sync("Bridge restored! Cross or follow the wooden path.")
+	end
+end)
+
+memoryPrompt.Triggered:Connect(function(player)
+	if not near(player, memoryPost) then
+		return
+	end
+	if Rules.illuminate(state, "memory") then
+		sync("A lost memory is revealed. Bring the clock home to keep it.")
+	end
+end)
+
+relicPrompt.Triggered:Connect(function(player)
+	local root = near(player, relic)
+	if not root or not Rules.claim(state, player.UserId) then
+		return
+	end
+	clearCarry()
+	local visual = Instance.new("Part")
+	visual.Name = "CarriedClock"
+	visual.Shape = Enum.PartType.Ball
+	visual.Size = Vector3.new(2, 2, 2)
+	visual.Color = amber
+	visual.Material = Enum.Material.Neon
+	visual.CanCollide = false
+	visual.CanTouch = false
+	visual.CanQuery = false
+	visual.Massless = true
+	visual.CFrame = root.CFrame * CFrame.new(0, 0, 2)
+	visual.Parent = root
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = root
+	weld.Part1 = visual
+	weld.Parent = visual
+	carried = visual
+	sync(player.DisplayName .. " carries the clock. Return to the town bell!")
+end)
+
+extractPrompt.Triggered:Connect(function(player)
+	if not near(player, bell) or not Rules.extract(state, player.UserId) then
+		return
+	end
+	clearCarry()
+	restored += 1
+	if state.memory then
+		memories += 1
+	end
+	sync("Clock tower restored! Next expedition starts in 12 seconds.")
+	task.delay(12, function()
+		for _, member in Players:GetPlayers() do
+			local character = member.Character
+			if character then
+				character:PivotTo(CFrame.new(-12, 5, 0))
+			end
+		end
+		state = Rules.new()
+		sync("Choose: restore the bridge or save light for the lost memory.")
+	end)
+end)
+
+local function drop(player: Player)
+	if Rules.drop(state, player.UserId) then
+		clearCarry()
+		sync("The clock returned to the island. Recover it again.")
+	end
+end
+
+local function onCharacter(player: Player, character: Model)
+	local root = character:WaitForChild("HumanoidRootPart", 10)
+	local humanoid = character:WaitForChild("Humanoid", 10)
+	if not root or not root:IsA("BasePart") or not humanoid or not humanoid:IsA("Humanoid") then
+		return
+	end
+	if player.Character ~= character then
+		return
+	end
+	local lamp = Instance.new("PointLight")
+	lamp.Name = "CourierLantern"
+	lamp.Color = amber
+	lamp.Range = 15
+	lamp.Brightness = 2
+	lamp.Parent = root
+	humanoid.Died:Connect(function()
+		drop(player)
+	end)
+end
+
+local function onPlayer(player: Player)
+	player.CharacterAdded:Connect(function(character)
+		onCharacter(player, character)
+	end)
+	player.CharacterRemoving:Connect(function()
+		drop(player)
+	end)
+	if player.Character then
+		task.spawn(onCharacter, player, player.Character)
+	end
+end
+
+Players.PlayerAdded:Connect(onPlayer)
+Players.PlayerRemoving:Connect(drop)
+for _, player in Players:GetPlayers() do
+	onPlayer(player)
+end
+
+sync("Choose: restore the bridge or save light for the lost memory.")

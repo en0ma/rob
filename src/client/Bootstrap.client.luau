@@ -1,2 +1,78 @@
 --!strict
-print("Project Rob client ready")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local player = Players.LocalPlayer
+local state = ReplicatedStorage:WaitForChild("ExpeditionState")
+local ink = Color3.fromRGB(23, 38, 51)
+local amber = Color3.fromRGB(255, 195, 106)
+local paper = Color3.fromRGB(240, 222, 192)
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "ExpeditionHUD"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local panel = Instance.new("Frame")
+panel.Position = UDim2.fromOffset(12, 12)
+panel.Size = UDim2.new(1, -24, 0, 152)
+panel.BackgroundColor3 = ink
+panel.BackgroundTransparency = 0.1
+panel.Parent = gui
+local limit = Instance.new("UISizeConstraint")
+limit.MaxSize = Vector2.new(440, 152)
+limit.Parent = panel
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = panel
+
+local function label(y: number, height: number, size: number): TextLabel
+	local text = Instance.new("TextLabel")
+	text.BackgroundTransparency = 1
+	text.Position = UDim2.fromOffset(12, y)
+	text.Size = UDim2.new(1, -24, 0, height)
+	text.TextColor3 = paper
+	text.Font = Enum.Font.GothamMedium
+	text.TextSize = size
+	text.TextXAlignment = Enum.TextXAlignment.Left
+	text.TextWrapped = true
+	text.Parent = panel
+	return text
+end
+
+local heading = label(8, 23, 19)
+heading.Text = "THE WANDERING TOWN"
+heading.TextColor3 = amber
+local budget = label(34, 22, 16)
+local track = Instance.new("Frame")
+track.Position = UDim2.fromOffset(12, 60)
+track.Size = UDim2.new(1, -24, 0, 8)
+track.BackgroundColor3 = Color3.fromRGB(56, 108, 112)
+track.BorderSizePixel = 0
+track.Parent = panel
+local fill = Instance.new("Frame")
+fill.BackgroundColor3 = amber
+fill.BorderSizePixel = 0
+fill.Parent = track
+local progress = label(73, 23, 14)
+local message = label(98, 46, 15)
+
+local function render()
+	local light = tonumber(state:GetAttribute("Light")) or 60
+	local restored = tonumber(state:GetAttribute("Restored")) or 0
+	local memories = tonumber(state:GetAttribute("Memories")) or 0
+	local carrier = state:GetAttribute("Carrier")
+	budget.Text = string.format("Shared light: %d / 60", light)
+	fill.Size = UDim2.fromScale(math.clamp(light / 60, 0, 1), 1)
+	progress.Text = string.format("Town restorations: %d   |   Memories: %d", restored, memories)
+	if state:GetAttribute("Complete") then
+		message.Text = "Town restored! Next expedition in 12 seconds."
+	elseif carrier == player.UserId then
+		message.Text = "You have the clock! Return to the town bell."
+	else
+		message.Text = tostring(state:GetAttribute("Message") or "Find the lost clock.")
+	end
+end
+
+state.AttributeChanged:Connect(render)
+render()
