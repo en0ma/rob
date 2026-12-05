@@ -1,0 +1,61 @@
+name: Roblox engine tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: rob-private-engine-tests
+  cancel-in-progress: false
+jobs:
+  engine:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: roblox-test
+    env:
+      ROBLOX_TEST_UNIVERSE_ID: ${{ vars.ROBLOX_TEST_UNIVERSE_ID }}
+      ROBLOX_TEST_PLACE_ID: ${{ vars.ROBLOX_TEST_PLACE_ID }}
+      ROBLOX_ENGINE_ENABLED: ${{ vars.ROBLOX_ENGINE_ENABLED }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate test configuration
+        id: config
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+        run: |
+          if [ "$ROBLOX_ENGINE_ENABLED" != "true" ]; then
+            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+              echo "::error::Configure the private test environment and enable ROBLOX_ENGINE_ENABLED first."
+              exit 1
+            fi
+            echo "::notice::Cloud engine tests disabled pending owner setup. No engine tests executed."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          test -n "$ROBLOX_API_KEY" || { echo "::error::Missing ROBLOX_API_KEY"; exit 1; }
+          [[ "$ROBLOX_TEST_UNIVERSE_ID" =~ ^[1-9][0-9]*$ ]] || { echo "::error::Invalid test universe ID"; exit 1; }
+          [[ "$ROBLOX_TEST_PLACE_ID" =~ ^[1-9][0-9]*$ ]] || { echo "::error::Invalid test place ID"; exit 1; }
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+      - uses: CompeyDev/setup-rokit@v0.1.2
+        if: steps.config.outputs.enabled == 'true'
+      - name: Validate and build test place
+        if: steps.config.outputs.enabled == 'true'
+        run: |
+          stylua --check src tests
+          selene src tests
+          lune run tests/run
+          rojo build default.project.json -o Rob.rbxlx
+      - name: Save unpublished version and execute engine tests
+        if: steps.config.outputs.enabled == 'true'
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+        run: python3 scripts/cloud_engine_test.py Rob.rbxlx tests/cloud/engine.luau
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.config.outputs.enabled == 'true'
+        with:
+          name: Rob-Engine-Results
+          path: build/engine-results/
+          if-no-files-found: warn
+          retention-days: 14

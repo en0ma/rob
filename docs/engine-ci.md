@@ -1,0 +1,17 @@
+# Automated real Roblox engine checks
+
+Phase 9 ordinary CI passed on commit 88fc89e. This additional workflow is gated and saves an **unpublished** version only. It never publishes a live place. Cloud tasks run explicit test code against the exact uploaded place version; Roblox does not run physics or automatically start Scripts/LocalScripts in Luau Execution. The fixture invokes actual Rojo modules and checks engine Instances, asset construction, visibility, collision flags, gameplay rules and entitlement logic; it does not claim multiplayer, physics simulation, rendered visuals, startup or client execution.
+
+## Owner setup (one time)
+1. In Roblox Studio publish a new empty experience named Rob - Engine Test under the intended owner, keep it private, and copy Universe ID and starting Place ID from Creator Dashboard. Use a separate universe, not the future production experience.
+2. At https://create.roblox.com/dashboard/credentials create an Open Cloud API key restricted to ONLY that test universe. Grant universe-places:write (save versions) and universe.place.luau-execution-session:write (create/read tasks and logs). UI may label these universe-places and luau-execution-sessions. No production, publish, DataStore, or asset permissions. Hosted GitHub runners have dynamic IPs; if the dashboard requires IP restriction, use a dedicated runner with stable egress rather than weakening an existing production key. Set expiry/rotation.
+3. At https://github.com/en0ma/rob/settings/environments create environment roblox-test. Restrict deployments to main, use required reviewers if available/desired. Add environment secret ROBLOX_API_KEY; add environment variables ROBLOX_TEST_UNIVERSE_ID, ROBLOX_TEST_PLACE_ID, ROBLOX_ENGINE_ENABLED (true only after other settings). Never share the key in chat, commit it or put it in a variable. Public repo: restrict workflow editing and protect main; review trusted code before authorizing secret-bearing jobs.
+4. At https://github.com/en0ma/rob/actions/workflows/engine.yml select Run workflow, main. The workflow automatically runs on main pushes once enabled. Disabled pushes explicitly report no engine checks; manual dispatch fails if not enabled. It builds fresh code after lint/unit checks, uses the documented versionType=Saved endpoint, starts the version-scoped Luau task, polls bounded time, downloads logs, and requires both COMPLETE and a returned marker. Reports include exact commit and version, task state and logs, with no API key.
+5. Confirm first successful run before requiring it as a branch-protection gate. If the version upload API is unavailable or a task returns an unexpected path/schema, the job fails closed; inspect results rather than falling back to Published.
+
+## What still needs a Studio runner
+Actual physics, multiplayer inputs, avatar IK, UI screenshots, render quality, audio, device performance, published DataStore tests. A signed-in dedicated Windows Studio runner can later run official Studio command-line tests; do not attach a personal self-hosted machine to this public repo without isolating it and restricting untrusted jobs. No runner configured today. The existing Studio startup smoke script is still separate. No paid feature activation.
+References:
+https://create.roblox.com/docs/cloud/reference/features/luau-execution.md
+https://create.roblox.com/docs/cloud/reference/features/places.md
+https://github.com/Roblox/place-ci-cd-demo
