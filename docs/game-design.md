@@ -1,0 +1,25 @@
+# Hushlight: The Wandering Town (working title)
+**Status:** proposed; title/IP clearance and player validation pending. Original concept, not a claim of global novelty. Public repo: do not store sensitive business data here.
+
+## Elevator pitch
+One to four lantern couriers guide a tiny walking town through a world being erased by fog. Every expedition requires choosing which paths, buildings and memories to illuminate. The town changes according to what players bring home.
+## Market evidence (reviewed 2026-12-05)
+- Roblox 2025 Replay: Grow a Garden, Steal a Brainrot, 99 Nights in the Forest demonstrate accessible loops, collecting and social survival demand. https://about.roblox.com/newsroom/2025/12/roblox-replay-decoded-search-style
+- Newzoo November 2026 research: audience gravitates toward arcade, cooperative and survival-horror games. https://newzoo.com/reports/roblox-grows-up
+- Roblox genre insights (2024): latent interest in social co-opetition, open-world action. https://about.roblox.com/newsroom/2024/07/roblox-genre-insights-what-will-you-create-next
+- Independent Q3 2026 measurements show recent viral games can lose audience sharply, so prioritize durable play rather than copying a trend. https://rolearn.dev/trend-reports/q3-2026-market-trends/
+- Roblox art interviews (July 2026) show distinct visual styles can work on platform. https://about.roblox.com/newsroom/2026/07/roblox-studio-fidelity-creator-interviews-twin-atlas-fluorlite-maximillian-ecos
+These are directional market signals, not proof that this title will succeed.
+
+## Gameplay
+Three verbs: illuminate, tether, restore. First 30 seconds: light a bridge; by minute 2 rescue a lost object; by minute 8-12 return to town. Light is a shared scarce resource, not paid energy. A beam reveals geometry and safe paths; tether carries a relic, reducing light reach. Players decide whether to make a costly shortcut or save light for extraction; darkness causes a reversible setback, no real-money penalty. Solo mode balances drains; 2-4 players can split roles, no mandatory voice/text. Pings and contextual emotes. Safe route is always available. Each restored relic becomes a physical building, shop sign or resident memory in town. Personal journal progress and earned cosmetics persist; communal town state per run. Deterministic route seeds plus a small hand-built modular map pool. No PvP theft or random paid rewards.
+## Lore
+Long ago the town's bell rang out names to anchor them in reality. The Cartographers' Guild tried to chart every forgotten place, opening a blank space called the Unwritten. The town's cobblestones sprouted legs to escape. Couriers find fragments: a kettle that remembers its owner's laughter, a street sign pointing to yesterday, a letter written by tomorrow's mayor. The fog is not evil; it is the world's way of resting. The final mystery is whether the bell should be repaired or allowed to go quiet. A seasonal anthology uncovers other towns, with no required purchase to access story. Characters: Moth (silent lamp keeper), Nettle (walking-town mechanic), the Bellkeeper (an unreliable recorded voice).
+## Visual direction
+Handcrafted paper-and-wood diorama, rounded silhouettes, visible woodgrain in shared atlas, origami fog creatures, enamel lanterns. Palette: deep ink #172633, dusty teal #386C70, amber #FFC36A, parchment #F0DEC0, moss #849777. Warm home vs cool fog; readable silhouettes and shapes as well as color. Low-poly modular kits, shared textures, restrained particles, Soft lighting, legible mobile UI. No copying assets from competitors. Reference principles only: miniature theatre, papercraft, maritime signal lamps, antique maps. Sound: original wooden percussion, bell motifs, low wind, no copyrighted tracks.
+## MVP acceptance
+One 8-12 minute route, town hub, 3 relic types, 2 route obstacles, light budget, carry/tether, extraction, solo/2-4 player, persistent journal and 3 earned cosmetics. Touch/controller/keyboard accessible, server validates all rewards. No open-world map, trading, randomized purchases, PvP, subscriptions, or procedural world generator for MVP.
+## Experiments
+Test light-choice mechanic vs unlimited light; compare first-session completion, return intent and route replay. Test paper silhouette vs simpler flat lighting with same layout. Interview 10-20 opt-in testers (age-appropriate and consent-aware); run 50-100 player alpha before expanding. Track tutorial_started/completed, expedition_started, relic_recovered, extraction_success, town_upgrade, shop_view, purchase_granted. Targets (hypotheses): 70% tutorial completion, 50% first extraction, 10+ minute session, D1 25%, D7 8%; compare actual similar-experience benchmarks, do not promise these.
+## Roadmap
+1: CI and graybox movement/light. 2: cooperative expedition and server validation. 3: town reward and persistence. 4: art pass, onboarding, accessibility and real-device testing. 5: private alpha, analytics and price-free beta. 6: approved monetization and release.

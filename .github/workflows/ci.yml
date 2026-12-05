@@ -1,0 +1,33 @@
+name: Roblox CI
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rob-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    name: Validate, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: CompeyDev/setup-rokit@v0.1.2
+      - name: Format
+        run: stylua --check src tests
+      - name: Lint
+        run: selene src tests
+      - name: Unit tests
+        run: lune run tests/run
+      - name: Build Studio place
+        run: rojo build default.project.json -o Rob.rbxlx
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rob-Studio-place
+          path: Rob.rbxlx
+          if-no-files-found: error
+          retention-days: 14

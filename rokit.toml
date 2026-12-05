@@ -1,0 +1,5 @@
+[tools]
+rojo = "rojo-rbx/rojo@7.7.1"
+selene = "Kampfkarren/selene@0.29.0"
+stylua = "JohnnyMorganz/stylua@2.1.0"
+lune = "lune-org/lune@0.10.4"
