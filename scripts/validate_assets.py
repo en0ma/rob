@@ -62,3 +62,7 @@ def validate(path, limit):
 if __name__ == "__main__":
     for name, limit in LIMITS.items():
         validate(ROOT / "assets" / "hero" / name, limit)
+    visual = ROOT / "build" / "visual-kit"
+    if visual.exists():
+        for name in ("timber_facade.obj", "slate_roof_panel.obj", "brass_bridge_rail.obj"):
+            validate(visual / name, 8000)

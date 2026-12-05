@@ -23,8 +23,16 @@ jobs:
         run: selene src tests
       - name: Unit tests
         run: lune run tests/run
+      - name: Generate original visual production kit
+        run: python3 scripts/generate_visual_kit.py
       - name: Validate original asset geometry
         run: python3 scripts/validate_assets.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rob-Visual-Kit
+          path: build/visual-kit/
+          if-no-files-found: error
+          retention-days: 14
       - name: Generate and validate original audio
         run: python3 scripts/generate_audio.py
       - uses: actions/upload-artifact@v4

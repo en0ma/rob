@@ -27,6 +27,11 @@ limit.Parent = panel
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 12)
 corner.Parent = panel
+local border = Instance.new("UIStroke")
+border.Color = Color3.fromRGB(120, 142, 139)
+border.Transparency = 0.45
+border.Thickness = 1
+border.Parent = panel
 
 local function label(y: number, height: number, size: number): TextLabel
 	local text = Instance.new("TextLabel")
@@ -56,6 +61,12 @@ local fill = Instance.new("Frame")
 fill.BackgroundColor3 = amber
 fill.BorderSizePixel = 0
 fill.Parent = track
+local trackCorner = Instance.new("UICorner")
+trackCorner.CornerRadius = UDim.new(0, 4)
+trackCorner.Parent = track
+local fillCorner = Instance.new("UICorner")
+fillCorner.CornerRadius = UDim.new(0, 4)
+fillCorner.Parent = fill
 local progress = label(73, 23, 14)
 local message = label(98, 46, 15)
 local journal = label(146, 24, 14)

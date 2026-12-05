@@ -31,7 +31,7 @@ end
 
 local toggle = button(gui, "Wardrobe")
 toggle.AnchorPoint = Vector2.new(1, 0)
-toggle.Position = UDim2.new(1, -12, 0, 12)
+toggle.Position = UDim2.new(1, -12, 0, 224)
 toggle.Size = UDim2.fromOffset(112, 44)
 toggle.Text = "Lanterns"
 

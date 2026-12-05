@@ -5,6 +5,7 @@ local Lighting = game:GetService("Lighting")
 
 local Rules = require(ReplicatedStorage.Shared.ExpeditionRules)
 local Art = require(script.Parent.EnvironmentArt)
+local Finish = require(script.Parent.WorldFinish)
 local Metrics = require(script.Parent.AlphaMetrics)
 local Lantern = require(script.Parent.CourierLantern)
 local Aim = require(ReplicatedStorage.Shared.LanternAim)
@@ -135,6 +136,7 @@ home.Color = moss
 home.Material = Enum.Material.Grass
 home.CustomPhysicalProperties = PhysicalProperties.new(1, 0.8, 0, 1, 1)
 Art.environment(world)
+Finish.create(world)
 
 local island = part("LostIsland", Vector3.new(32, 2, 44), Vector3.new(64, -1, 0), teal)
 island.Material = Enum.Material.Slate

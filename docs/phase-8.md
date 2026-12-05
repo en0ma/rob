@@ -1,0 +1,9 @@
+# Phase 8 — Visual production kit
+## First-party sources
+scripts/generate_visual_kit.py generates three modular OBJ assets (timber facade, layered slate roof panel, brass bridge railing) and 16 tileable 512x512 PNG maps: color, tangent-space normal (+Y), roughness, and metalness for carved timber, mist slate, paper plaster and aged brass. Each mesh uses closed components and tiled UVs, not a baked unique atlas; overlapping component volumes and seams are intentional draft geometry. MTL references color and normal files; roughness and metalness are separate maps for explicit SurfaceAppearance assignment. Generated manifest contains triangle counts and SHA256 file hashes. CI generates the kit, checks geometry and packages Rob-Visual-Kit. These are source drafts, not artist-approved production models.
+
+## Runtime
+Procedural cliff silhouettes below the existing platforms, moss details, cottage roof battens and chimneys, tower plaster infill, subtle dusk lighting and HUD borders. All new landscape decoration is noncolliding/nonqueryable; original platform geometry stays authoritative. Wardrobe toggle moved below the HUD to reduce narrow-screen overlap. No new external asset IDs. These source meshes and PBR maps are NOT imported into Roblox yet; runtime still uses built-in materials and procedural parts.
+
+## Visual acceptance
+Import via Studio or Blender under the experience owner; verify normal-map convention, texture color space and material settings, scale and pivot, UV seams, silhouette, lighting, and collision proxy. Rebuild facades as separate material meshes or bake atlases as needed for Roblox SurfaceAppearance; use appropriate texture tiling workflows for modular pieces. Check mobile and desktop screenshot comparisons, actual draw calls, triangle counts, frame times and memory. Custom player rigging, animation, final environment art, and audio review remain outstanding. No AAA quality claim without engine review. 

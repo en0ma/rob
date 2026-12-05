@@ -142,6 +142,35 @@ local function cottage(parent: Instance, center: Vector3)
 		)
 	end
 	b("Ridge", Vector3.new(0.5, 0.5, 8.7), Vector3.new(0, 8.9, 0), darkWood, Enum.Material.Wood)
+	for _, side in { -1, 1 } do
+		for row = 0, 3 do
+			local x = side * (0.9 + row * 1.05)
+			local y = 8.75 - math.abs(x) * 0.625
+			detail(
+				m,
+				"RoofBatten",
+				Vector3.new(0.16, 0.16, 8.65),
+				CFrame.new(center + Vector3.new(x, y + 0.22, 0))
+					* CFrame.Angles(0, 0, -side * math.rad(32)),
+				darkWood,
+				Enum.Material.Wood
+			)
+		end
+	end
+	b(
+		"Chimney",
+		Vector3.new(1.1, 3.1, 1.1),
+		Vector3.new(-2.6, 8, -2.1),
+		stone,
+		Enum.Material.Brick
+	)
+	b(
+		"ChimneyCap",
+		Vector3.new(1.4, 0.28, 1.4),
+		Vector3.new(-2.6, 9.6, -2.1),
+		darkWood,
+		Enum.Material.Slate
+	)
 	b(
 		"Door",
 		Vector3.new(2, 3.2, 0.18),
@@ -358,6 +387,14 @@ function Art.tower(parent: Instance, center: Vector3): Model
 	local m = model(parent, "RestoredTowerArt")
 	block(
 		m,
+		"TowerPlaster",
+		Vector3.new(5.6, 11.5, 5.6),
+		center + Vector3.new(0, 6, 0),
+		paper,
+		Enum.Material.Concrete
+	)
+	block(
+		m,
 		"StoneBase",
 		Vector3.new(7, 1, 7),
 		center + Vector3.new(0, 0.5, 0),
@@ -410,7 +447,7 @@ function Art.visible(m: Model, visible: boolean)
 end
 
 function Art.lighting(lighting: Lighting)
-	lighting.ClockTime = 17.7
+	lighting.ClockTime = 17.4
 	lighting.Brightness = 2.4
 	lighting.Ambient = Color3.fromRGB(66, 82, 98)
 	lighting.OutdoorAmbient = Color3.fromRGB(118, 133, 151)
@@ -422,7 +459,7 @@ function Art.lighting(lighting: Lighting)
 	atmosphere.Offset = 0.15
 	atmosphere.Color = Color3.fromRGB(171, 194, 205)
 	atmosphere.Decay = Color3.fromRGB(61, 83, 105)
-	atmosphere.Haze = 1.8
+	atmosphere.Haze = 1.5
 	atmosphere.Glare = 0.1
 	atmosphere.Parent = lighting
 	local bloom = Instance.new("BloomEffect")
@@ -431,7 +468,7 @@ function Art.lighting(lighting: Lighting)
 	bloom.Threshold = 1.4
 	bloom.Parent = lighting
 	local grade = Instance.new("ColorCorrectionEffect")
-	grade.Contrast = 0.1
+	grade.Contrast = 0.12
 	grade.Saturation = -0.08
 	grade.TintColor = Color3.fromRGB(255, 244, 228)
 	grade.Parent = lighting
