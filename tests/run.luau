@@ -141,3 +141,18 @@ assert(Journal.count(Journal.merge(merged, a)) == 3, "Repeated award idempotent"
 assert(Journal.count(Journal.merge(empty, merged)) == 3, "No lost discoveries")
 assert(Journal.count(a) == 1, "Merge does not mutate original")
 print("PASS: resonance puzzle and journal tests")
+
+-- selene: allow(incorrect_standard_library_use)
+local Catalog = require("../src/shared/CosmeticCatalog")
+
+assert(Catalog.allowed("brass", false, false, false), "Default always free")
+assert(not Catalog.allowed("slate", false, false, false), "Memory unlock required")
+assert(Catalog.allowed("slate", true, false, false), "Memory unlock")
+assert(not Catalog.allowed("ivory", true, false, false), "Archive unlock required")
+assert(Catalog.allowed("ivory", false, true, false), "Archive unlock")
+assert(not Catalog.allowed("rose", true, true, false), "No paid skin without entitlement")
+assert(Catalog.allowed("rose", false, false, true), "Verified pass entitlement")
+assert(not Catalog.allowed("unknown", true, true, true), "Unknown skin rejected")
+assert(Catalog.find("brass") ~= nil, "Catalog entry exists")
+assert(Catalog.find("missing") == nil, "Missing entry")
+print("PASS: 10 cosmetic entitlement checks")

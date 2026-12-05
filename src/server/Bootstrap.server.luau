@@ -5,6 +5,7 @@ local Lighting = game:GetService("Lighting")
 
 local Rules = require(ReplicatedStorage.Shared.ExpeditionRules)
 local Art = require(script.Parent.EnvironmentArt)
+local Metrics = require(script.Parent.AlphaMetrics)
 local Lantern = require(script.Parent.CourierLantern)
 local Aim = require(ReplicatedStorage.Shared.LanternAim)
 local Watcher = require(script.Parent.FogWatcher)
@@ -266,6 +267,7 @@ local function resonate(player: Player, name: string, anchor: BasePart)
 		contributors[player.UserId] = true
 		tell(player, "First resonator lit! Focus the other within 18 seconds.")
 	elseif result == "solved" then
+		Metrics.log(player, "ArchiveSolved")
 		contributors[player.UserId] = true
 		tell(player, "Archive revealed! Bring the clock home to record it.")
 	end
@@ -345,6 +347,7 @@ bridgePrompt.Triggered:Connect(function(player)
 		return
 	end
 	if Rules.illuminate(state, "bridge") then
+		Metrics.log(player, "BridgeRestored")
 		sync("Bridge restored! Cross or follow the wooden path.")
 	else
 		tell(player, "Not enough shared light to restore the bridge.")
@@ -356,6 +359,7 @@ memoryPrompt.Triggered:Connect(function(player)
 		return
 	end
 	if Rules.illuminate(state, "memory") then
+		Metrics.log(player, "MemoryRevealed")
 		sync("A lost memory is revealed. Bring the clock home to keep it.")
 	else
 		tell(player, "Not enough shared light to reveal the memory.")
@@ -399,6 +403,7 @@ relicPrompt.Triggered:Connect(function(player)
 		originalBeamRange = beam.Range
 		beam.Range = originalBeamRange * 0.65
 	end
+	Metrics.log(player, "ClockRecovered")
 	sync(player.DisplayName .. " carries the clock. Return to the town bell!")
 end)
 
@@ -408,6 +413,7 @@ extractPrompt.Triggered:Connect(function(player)
 	end
 	clearCarry()
 	restored += 1
+	Metrics.log(player, "ExpeditionCompleted")
 	JournalService.award(player, true, state.memory, puzzle.solved)
 	if puzzle.solved then
 		for id in contributors do
@@ -449,6 +455,7 @@ end, function(player)
 end, function(player)
 	if Rules.drop(state, player.UserId) then
 		clearCarry()
+		Metrics.log(player, "WatcherCatch")
 		sync("The Watcher returned the clock to the island. Light drives it away.")
 	end
 end)
