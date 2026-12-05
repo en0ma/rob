@@ -1,6 +1,6 @@
 # Project Rob
 
-Working title: **Hushlight: The Wandering Town** (proposed; title not cleared). Public Roblox game development foundation. See [game design](docs/game-design.md), [monetization](docs/monetization.md), and [testing](docs/testing.md).
+Working title: **Project Rob: The Wandering Town** (proposed; title not cleared). Public Roblox game development foundation. See [game design](docs/game-design.md), [monetization](docs/monetization.md), and [testing](docs/testing.md).
 
 ## Development
 Install [Rokit](https://github.com/rojo-rbx/rokit), then run `rokit install`. Run `stylua --check src tests`, `selene src tests`, `lune run tests/run`, and `rojo build default.project.json -o Rob.rbxlx`. Use `rojo serve` with the Rojo Studio plugin. Open the CI artifact in Studio for multiplayer and device tests. Never commit secrets or private assets.

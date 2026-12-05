@@ -1,4 +1,6 @@
 --!strict
+-- Lune uses filesystem module paths rather than Roblox instances.
+-- selene: allow(incorrect_standard_library_use)
 local LightBudget = require("../src/shared/LightBudget")
 
 local function expectSpend(balance: number, amount: number, expected: number, accepted: boolean)

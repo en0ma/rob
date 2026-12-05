@@ -1,5 +1,5 @@
-# Hushlight: The Wandering Town (working title)
-**Status:** proposed; title/IP clearance and player validation pending. Original concept, not a claim of global novelty. Public repo: do not store sensitive business data here.
+# Project Rob: The Wandering Town (working title)
+**Status:** proposed; title/IP clearance and player validation pending; prior proposed Hushlight name rejected due to existing indie game https://hacktivatenation.itch.io/hushlight. Original concept, not a claim of global novelty. Public repo: do not store sensitive business data here.
 
 ## Elevator pitch
 One to four lantern couriers guide a tiny walking town through a world being erased by fog. Every expedition requires choosing which paths, buildings and memories to illuminate. The town changes according to what players bring home.
