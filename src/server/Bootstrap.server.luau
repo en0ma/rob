@@ -5,6 +5,8 @@ local Lighting = game:GetService("Lighting")
 
 local Rules = require(ReplicatedStorage.Shared.ExpeditionRules)
 local Art = require(script.Parent.EnvironmentArt)
+local Pose = require(script.Parent.CarryPose)
+local Physics = require(ReplicatedStorage.Shared.PhysicsRules)
 local Finish = require(script.Parent.WorldFinish)
 local Metrics = require(script.Parent.AlphaMetrics)
 local Lantern = require(script.Parent.CourierLantern)
@@ -102,7 +104,7 @@ local function near(player: Player, anchor: BasePart): BasePart?
 	if not root or not root:IsA("BasePart") or not humanoid or humanoid.Health <= 0 then
 		return nil
 	end
-	if (root.Position - anchor.Position).Magnitude > 12 then
+	if not Physics.inRange((root.Position - anchor.Position).Magnitude, 12) then
 		return nil
 	end
 	return root
@@ -162,6 +164,8 @@ memoryPrompt.HoldDuration = 0.65
 local relic = part("LostClock", Vector3.new(3, 3, 3), Vector3.new(64, 1.5, 8), amber)
 relic.Shape = Enum.PartType.Ball
 relic.CanCollide = false
+relic.CanQuery = false
+relic.CanTouch = false
 local relicArt = Art.clock(world, relic.Position)
 sign(relic, "THE LOST CLOCK")
 local relicSign = relic:FindFirstChildOfClass("BillboardGui")
@@ -174,6 +178,8 @@ local tower = part("ClockTower", Vector3.new(6, 12, 6), Vector3.new(-20, 6, 12),
 tower.CanCollide = false
 local clock = part("ClockFace", Vector3.new(4, 4, 0.5), Vector3.new(-20, 10, 15.3), amber)
 clock.CanCollide = false
+clock.CanQuery = false
+clock.CanTouch = false
 local towerArt = Art.tower(world, Vector3.new(-20, 0, 12))
 
 local west = part("WestResonator", Vector3.new(2, 4, 2), Vector3.new(52, 2, -7), teal)
@@ -296,6 +302,7 @@ task.spawn(function()
 end)
 
 local carried: Model? = nil
+local carryPose: { Instance } = {}
 local carrierHumanoid: Humanoid? = nil
 local originalSpeed = 16
 local carrierLamp: PointLight? = nil
@@ -303,6 +310,7 @@ local carrierBeam: SpotLight? = nil
 local originalBeamRange = 16
 local originalRange = 15
 local function clearCarry()
+	Pose.clear(carryPose)
 	if carrierBeam then
 		carrierBeam.Range = originalBeamRange
 		carrierBeam = nil
@@ -326,6 +334,7 @@ local function sync(message: string)
 	bridge.Transparency = if state.bridge then 1 else 0.85
 	Art.visible(bridgeArt, state.bridge)
 	bridge.CanCollide = state.bridge
+	bridge.CanQuery = state.bridge
 	bridgePrompt.Enabled = not state.bridge and not state.complete
 	memoryPost.Color = if state.memory then amber else teal
 	memoryPrompt.Enabled = not state.memory and not state.complete
@@ -338,6 +347,7 @@ local function sync(message: string)
 	extractPrompt.Enabled = state.carrier ~= nil and not state.complete
 	tower.Transparency = 1
 	tower.CanCollide = restored > 0
+	tower.CanQuery = restored > 0
 	clock.Transparency = 1
 	Art.visible(towerArt, restored > 0)
 	snapshot:SetAttribute("Light", state.light)
@@ -380,8 +390,10 @@ relicPrompt.Triggered:Connect(function(player)
 		return
 	end
 	clearCarry()
-	local visual = Art.clock(root, Vector3.zero)
-	visual:PivotTo(root.CFrame * CFrame.new(0, 0, 2))
+	local assembly = Instance.new("Folder")
+	local visual = Art.clock(assembly, Vector3.zero)
+	visual.Name = "CarriedClock"
+	visual:PivotTo(root.CFrame * CFrame.new(0, -0.2, -1.6))
 	for _, object in visual:GetDescendants() do
 		if object:IsA("BasePart") then
 			object.Massless = true
@@ -392,12 +404,15 @@ relicPrompt.Triggered:Connect(function(player)
 			weld.Parent = object
 		end
 	end
+	visual.Parent = root
+	assembly:Destroy()
 	carried = visual
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
 		carrierHumanoid = humanoid
 		originalSpeed = humanoid.WalkSpeed
 		humanoid.WalkSpeed = originalSpeed * 0.8
+		carryPose = Pose.attach(root, humanoid, visual)
 	end
 	local lamp = root:FindFirstChild("CourierLantern")
 	if lamp and lamp:IsA("PointLight") then
@@ -440,6 +455,11 @@ extractPrompt.Triggered:Connect(function(player)
 			local character = member.Character
 			if character then
 				character:PivotTo(CFrame.new(-12, 5, 0))
+				local root = character:FindFirstChild("HumanoidRootPart")
+				if root and root:IsA("BasePart") then
+					root.AssemblyLinearVelocity = Vector3.zero
+					root.AssemblyAngularVelocity = Vector3.zero
+				end
 			end
 		end
 		state = Rules.new()

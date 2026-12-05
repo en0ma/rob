@@ -156,3 +156,13 @@ assert(not Catalog.allowed("unknown", true, true, true), "Unknown skin rejected"
 assert(Catalog.find("brass") ~= nil, "Catalog entry exists")
 assert(Catalog.find("missing") == nil, "Missing entry")
 print("PASS: 10 cosmetic entitlement checks")
+
+-- selene: allow(incorrect_standard_library_use)
+local Physics = require("../src/shared/PhysicsRules")
+assert(Physics.inRange(0, 12), "Zero distance valid")
+assert(Physics.inRange(12, 12), "Exact interaction limit")
+assert(not Physics.inRange(12.01, 12), "Out of range rejected")
+assert(not Physics.inRange(0 / 0, 12), "NaN rejected")
+assert(not Physics.inRange(math.huge, 12), "Infinite distance rejected")
+assert(not Physics.inRange(-1, 12), "Negative distance rejected")
+print("PASS: six interaction distance checks")

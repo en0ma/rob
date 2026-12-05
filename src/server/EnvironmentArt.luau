@@ -157,13 +157,7 @@ local function cottage(parent: Instance, center: Vector3)
 			)
 		end
 	end
-	b(
-		"Chimney",
-		Vector3.new(1.1, 3.1, 1.1),
-		Vector3.new(-2.6, 8, -2.1),
-		stone,
-		Enum.Material.Brick
-	)
+	b("Chimney", Vector3.new(1.1, 3.1, 1.1), Vector3.new(-2.6, 8, -2.1), stone, Enum.Material.Brick)
 	b(
 		"ChimneyCap",
 		Vector3.new(1.4, 0.28, 1.4),
