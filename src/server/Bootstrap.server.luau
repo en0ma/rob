@@ -138,6 +138,8 @@ Art.environment(world)
 
 local island = part("LostIsland", Vector3.new(32, 2, 44), Vector3.new(64, -1, 0), teal)
 island.Material = Enum.Material.Slate
+local Lookout = require(script.Parent.Lookout)
+Lookout.create(world, prompt, near, tell)
 part("SafePathWest", Vector3.new(8, 2, 16), Vector3.new(19, -1, 27), wood)
 part("SafePathEast", Vector3.new(8, 2, 16), Vector3.new(55, -1, 27), wood)
 local safePath = part("SafePath", Vector3.new(44, 2, 8), Vector3.new(37, -1, 33), wood)
@@ -160,6 +162,7 @@ relic.Shape = Enum.PartType.Ball
 relic.CanCollide = false
 local relicArt = Art.clock(world, relic.Position)
 sign(relic, "THE LOST CLOCK")
+local relicSign = relic:FindFirstChildOfClass("BillboardGui")
 local relicPrompt = prompt(relic, "Recover", "Lost clock")
 
 local bell = part("TownBell", Vector3.new(4, 5, 4), Vector3.new(-18, 2.5, -10), wood)
@@ -173,8 +176,8 @@ local towerArt = Art.tower(world, Vector3.new(-20, 0, 12))
 
 local west = part("WestResonator", Vector3.new(2, 4, 2), Vector3.new(52, 2, -7), teal)
 local east = part("EastResonator", Vector3.new(2, 4, 2), Vector3.new(76, 2, 9), teal)
-sign(west, "RESONANCE I\\nFocus lantern")
-sign(east, "RESONANCE II\\nFocus lantern")
+sign(west, "RESONANCE I\nFocus lantern")
+sign(east, "RESONANCE II\nFocus lantern")
 local westPrompt = prompt(west, "Focus lantern", "West resonator")
 local eastPrompt = prompt(east, "Focus lantern", "East resonator")
 local arch = part("MemoryArch", Vector3.new(7, 0.3, 6), Vector3.new(64, 0.2, -18), amber)
@@ -327,6 +330,9 @@ local function sync(message: string)
 	relic.Transparency = 1
 	Art.visible(relicArt, state.carrier == nil and not state.complete)
 	relicPrompt.Enabled = state.carrier == nil and not state.complete
+	if relicSign then
+		relicSign.Enabled = relicPrompt.Enabled
+	end
 	extractPrompt.Enabled = state.carrier ~= nil and not state.complete
 	tower.Transparency = 1
 	tower.CanCollide = restored > 0
@@ -486,7 +492,9 @@ local function onCharacter(player: Player, character: Model)
 	beam.Shadows = false
 	beam.Parent = root
 	humanoid.Died:Connect(function()
-		drop(player)
+		if player.Character == character then
+			drop(player)
+		end
 	end)
 end
 

@@ -102,6 +102,27 @@ local function illuminated(position: Vector3, carrier: number): boolean
 	return false
 end
 
+local function steer(position: Vector3, direction: Vector3, speed: number, dt: number): Vector3
+	if direction.Magnitude <= 0.05 then
+		return Vector3.zero
+	end
+	local forward = direction.Unit
+	local side = Vector3.new(-forward.Z, 0, forward.X)
+	local length = math.min(direction.Magnitude, speed * dt)
+	local params = RaycastParams.new()
+	params.RespectCanCollide = true
+	for _, candidate in { forward, (forward + side).Unit, (forward - side).Unit } do
+		local nextPosition = position + candidate * length
+		if nextPosition.X >= 50 and nextPosition.X <= 78 and math.abs(nextPosition.Z) <= 19 then
+			local probe = candidate * (length + 0.8)
+			if not workspace:Raycast(position, probe, params) then
+				return candidate * length
+			end
+		end
+	end
+	return Vector3.zero
+end
+
 function Watcher.start(
 	parent: Instance,
 	getCarrier: () -> number?,
@@ -159,16 +180,12 @@ function Watcher.start(
 				direction = patrol - position
 				speed = 4
 			end
-			if direction.Magnitude > 0.05 then
-				heading = direction.Unit
-				local step = heading * math.min(direction.Magnitude, speed * dt)
+			local step = steer(position, direction, speed, dt)
+			if step.Magnitude > 0 then
+				heading = step.Unit
 				position += step
-				position =
-					Vector3.new(math.clamp(position.X, 50, 78), 3, math.clamp(position.Z, -19, 19))
 			end
-			local bob = math.sin(os.clock() * 2.5) * 0.2
-			local renderAt = position + Vector3.new(0, bob, 0)
-			creature:PivotTo(CFrame.lookAt(renderAt, renderAt + heading))
+			creature:PivotTo(CFrame.lookAt(position, position + heading))
 		end
 	end)
 end
