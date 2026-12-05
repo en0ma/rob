@@ -68,7 +68,7 @@ local function render()
 	if state:GetAttribute("Complete") then
 		message.Text = "Town restored! Next expedition in 12 seconds."
 	elseif carrier == player.UserId then
-		message.Text = "You have the clock! Return to the town bell."
+		message.Text = "Clock carried: slower movement, shorter light. Return to the bell."
 	else
 		message.Text = tostring(state:GetAttribute("Message") or "Find the lost clock.")
 	end

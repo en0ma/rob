@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lighting = game:GetService("Lighting")
 
 local Rules = require(ReplicatedStorage.Shared.ExpeditionRules)
+local Art = require(script.Parent.EnvironmentArt)
 local state = Rules.new()
 local restored = 0
 local memories = 0
@@ -14,13 +15,7 @@ local amber = Color3.fromRGB(255, 195, 106)
 local moss = Color3.fromRGB(132, 151, 119)
 local wood = Color3.fromRGB(117, 82, 57)
 
-Lighting.ClockTime = 17.5
-Lighting.Brightness = 2
-Lighting.Ambient = teal
-Lighting.OutdoorAmbient = Color3.fromRGB(105, 122, 139)
-Lighting.FogColor = ink
-Lighting.FogStart = 90
-Lighting.FogEnd = 220
+Art.lighting(Lighting)
 
 local world = Instance.new("Folder")
 world.Name = "Expedition"
@@ -37,7 +32,8 @@ local function part(name: string, size: Vector3, position: Vector3, color: Color
 	object.Size = size
 	object.Position = position
 	object.Color = color
-	object.Material = Enum.Material.SmoothPlastic
+	object.Material = Enum.Material.WoodPlanks
+	object.CustomPhysicalProperties = PhysicalProperties.new(0.7, 0.65, 0, 1, 1)
 	object.TopSurface = Enum.SurfaceType.Smooth
 	object.BottomSurface = Enum.SurfaceType.Smooth
 	object.Parent = world
@@ -93,15 +89,19 @@ end
 local home = workspace:WaitForChild("Baseplate") :: BasePart
 home.Color = moss
 home.Material = Enum.Material.Grass
+home.CustomPhysicalProperties = PhysicalProperties.new(1, 0.8, 0, 1, 1)
+Art.environment(world)
 
-part("LostIsland", Vector3.new(32, 2, 44), Vector3.new(64, -1, 0), teal)
+local island = part("LostIsland", Vector3.new(32, 2, 44), Vector3.new(64, -1, 0), teal)
+island.Material = Enum.Material.Slate
 part("SafePathWest", Vector3.new(8, 2, 16), Vector3.new(19, -1, 27), wood)
 part("SafePathEast", Vector3.new(8, 2, 16), Vector3.new(55, -1, 27), wood)
 local safePath = part("SafePath", Vector3.new(44, 2, 8), Vector3.new(37, -1, 33), wood)
 sign(safePath, "THE LONG WAY\nFree, always safe")
 
 local bridge = part("ForgottenBridge", Vector3.new(20, 1, 10), Vector3.new(38, -0.5, 0), amber)
-bridge.Material = Enum.Material.Neon
+bridge.Material = Enum.Material.WoodPlanks
+local bridgeArt = Art.bridge(world, bridge.Position)
 local bridgePost = part("BridgePost", Vector3.new(2, 4, 2), Vector3.new(24, 2, -7), wood)
 sign(bridgePost, "FORGOTTEN BRIDGE\n40 light")
 local bridgePrompt = prompt(bridgePost, "Restore", "Bridge")
@@ -112,6 +112,7 @@ local memoryPrompt = prompt(memoryPost, "Reveal", "Memory")
 local relic = part("LostClock", Vector3.new(3, 3, 3), Vector3.new(64, 1.5, 8), amber)
 relic.Shape = Enum.PartType.Ball
 relic.CanCollide = false
+local relicArt = Art.clock(world, relic.Position)
 sign(relic, "THE LOST CLOCK")
 local relicPrompt = prompt(relic, "Recover", "Lost clock")
 
@@ -122,9 +123,22 @@ local tower = part("ClockTower", Vector3.new(6, 12, 6), Vector3.new(-20, 6, 12),
 tower.CanCollide = false
 local clock = part("ClockFace", Vector3.new(4, 4, 0.5), Vector3.new(-20, 10, 15.3), amber)
 clock.CanCollide = false
+local towerArt = Art.tower(world, Vector3.new(-20, 0, 12))
 
-local carried: Part? = nil
+local carried: Model? = nil
+local carrierHumanoid: Humanoid? = nil
+local originalSpeed = 16
+local carrierLamp: PointLight? = nil
+local originalRange = 15
 local function clearCarry()
+	if carrierHumanoid then
+		carrierHumanoid.WalkSpeed = originalSpeed
+		carrierHumanoid = nil
+	end
+	if carrierLamp then
+		carrierLamp.Range = originalRange
+		carrierLamp = nil
+	end
 	if carried then
 		carried:Destroy()
 		carried = nil
@@ -132,17 +146,20 @@ local function clearCarry()
 end
 
 local function sync(message: string)
-	bridge.Transparency = if state.bridge then 0.15 else 0.85
+	bridge.Transparency = if state.bridge then 1 else 0.85
+	Art.visible(bridgeArt, state.bridge)
 	bridge.CanCollide = state.bridge
 	bridgePrompt.Enabled = not state.bridge and not state.complete
 	memoryPost.Color = if state.memory then amber else teal
 	memoryPrompt.Enabled = not state.memory and not state.complete
-	relic.Transparency = if state.carrier or state.complete then 1 else 0
+	relic.Transparency = 1
+	Art.visible(relicArt, state.carrier == nil and not state.complete)
 	relicPrompt.Enabled = state.carrier == nil and not state.complete
 	extractPrompt.Enabled = state.carrier ~= nil and not state.complete
 	tower.Transparency = if restored > 0 then 0 else 1
 	tower.CanCollide = restored > 0
-	clock.Transparency = if restored > 0 then 0 else 1
+	clock.Transparency = 1
+	Art.visible(towerArt, restored > 0)
 	snapshot:SetAttribute("Light", state.light)
 	snapshot:SetAttribute("Carrier", state.carrier or 0)
 	snapshot:SetAttribute("Bridge", state.bridge)
@@ -177,23 +194,31 @@ relicPrompt.Triggered:Connect(function(player)
 		return
 	end
 	clearCarry()
-	local visual = Instance.new("Part")
-	visual.Name = "CarriedClock"
-	visual.Shape = Enum.PartType.Ball
-	visual.Size = Vector3.new(2, 2, 2)
-	visual.Color = amber
-	visual.Material = Enum.Material.Neon
-	visual.CanCollide = false
-	visual.CanTouch = false
-	visual.CanQuery = false
-	visual.Massless = true
-	visual.CFrame = root.CFrame * CFrame.new(0, 0, 2)
-	visual.Parent = root
-	local weld = Instance.new("WeldConstraint")
-	weld.Part0 = root
-	weld.Part1 = visual
-	weld.Parent = visual
+	local visual = Art.clock(root, Vector3.zero)
+	visual:PivotTo(root.CFrame * CFrame.new(0, 0, 2))
+	for _, object in visual:GetDescendants() do
+		if object:IsA("BasePart") then
+			object.Massless = true
+			object.Anchored = false
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = root
+			weld.Part1 = object
+			weld.Parent = object
+		end
+	end
 	carried = visual
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		carrierHumanoid = humanoid
+		originalSpeed = humanoid.WalkSpeed
+		humanoid.WalkSpeed = originalSpeed * 0.8
+	end
+	local lamp = root:FindFirstChild("CourierLantern")
+	if lamp and lamp:IsA("PointLight") then
+		carrierLamp = lamp
+		originalRange = lamp.Range
+		lamp.Range = originalRange * 0.65
+	end
 	sync(player.DisplayName .. " carries the clock. Return to the town bell!")
 end)
 
