@@ -1,9 +1,11 @@
 --!strict
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
 local state = ReplicatedStorage:WaitForChild("ExpeditionState")
+local feedback = ReplicatedStorage:WaitForChild("LanternFeedback") :: RemoteEvent
 local ink = Color3.fromRGB(23, 38, 51)
 local amber = Color3.fromRGB(255, 195, 106)
 local paper = Color3.fromRGB(240, 222, 192)
@@ -63,7 +65,8 @@ local function render()
 	local memories = tonumber(state:GetAttribute("Memories")) or 0
 	local carrier = state:GetAttribute("Carrier")
 	budget.Text = string.format("Shared light: %d / 60", light)
-	fill.Size = UDim2.fromScale(math.clamp(light / 60, 0, 1), 1)
+	local size = UDim2.fromScale(math.clamp(light / 60, 0, 1), 1)
+	TweenService:Create(fill, TweenInfo.new(0.2, Enum.EasingStyle.Quad), { Size = size }):Play()
 	progress.Text = string.format("Town restorations: %d   |   Memories: %d", restored, memories)
 	if state:GetAttribute("Complete") then
 		message.Text = "Town restored! Next expedition in 12 seconds."
@@ -76,3 +79,15 @@ end
 
 state.AttributeChanged:Connect(render)
 render()
+
+local feedbackVersion = 0
+feedback.OnClientEvent:Connect(function(hint: string)
+	feedbackVersion += 1
+	local version = feedbackVersion
+	message.Text = hint
+	task.delay(2.5, function()
+		if feedbackVersion == version then
+			render()
+		end
+	end)
+end)

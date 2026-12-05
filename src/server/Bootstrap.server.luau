@@ -5,6 +5,7 @@ local Lighting = game:GetService("Lighting")
 
 local Rules = require(ReplicatedStorage.Shared.ExpeditionRules)
 local Art = require(script.Parent.EnvironmentArt)
+local Aim = require(ReplicatedStorage.Shared.LanternAim)
 local state = Rules.new()
 local restored = 0
 local memories = 0
@@ -24,6 +25,19 @@ world.Parent = workspace
 local snapshot = Instance.new("Folder")
 snapshot.Name = "ExpeditionState"
 snapshot.Parent = ReplicatedStorage
+
+local feedback = Instance.new("RemoteEvent")
+feedback.Name = "LanternFeedback"
+feedback.Parent = ReplicatedStorage
+local lastFeedback: { [Player]: number } = {}
+
+local function tell(player: Player, message: string)
+	local now = os.clock()
+	if now - (lastFeedback[player] or -10) >= 1 then
+		lastFeedback[player] = now
+		feedback:FireClient(player, message)
+	end
+end
 
 local function part(name: string, size: Vector3, position: Vector3, color: Color3): Part
 	local object = Instance.new("Part")
@@ -86,6 +100,29 @@ local function near(player: Player, anchor: BasePart): BasePart?
 	return root
 end
 
+local function canIlluminate(player: Player, anchor: BasePart): boolean
+	local root = near(player, anchor)
+	if not root then
+		return false
+	end
+	local delta = anchor.Position - root.Position
+	local facing = root.CFrame.LookVector
+	local range = if state.carrier == player.UserId then Aim.CARRY_RANGE else Aim.RANGE
+	if not Aim.canIlluminate(delta.X, delta.Y, delta.Z, facing.X, facing.Z, range) then
+		tell(player, "Face the beacon and move closer to focus your lantern.")
+		return false
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { root.Parent :: Model }
+	local hit = workspace:Raycast(root.Position, delta, params)
+	if hit and hit.Instance ~= anchor then
+		tell(player, "Something blocks the lantern. Find a clear line of sight.")
+		return false
+	end
+	return true
+end
+
 local home = workspace:WaitForChild("Baseplate") :: BasePart
 home.Color = moss
 home.Material = Enum.Material.Grass
@@ -104,11 +141,13 @@ bridge.Material = Enum.Material.WoodPlanks
 local bridgeArt = Art.bridge(world, bridge.Position)
 local bridgePost = part("BridgePost", Vector3.new(2, 4, 2), Vector3.new(24, 2, -7), wood)
 sign(bridgePost, "FORGOTTEN BRIDGE\n40 light")
-local bridgePrompt = prompt(bridgePost, "Restore", "Bridge")
+local bridgePrompt = prompt(bridgePost, "Focus lantern", "Bridge beacon")
+bridgePrompt.HoldDuration = 0.65
 
 local memoryPost = part("Memory", Vector3.new(2, 3, 2), Vector3.new(70, 1.5, -12), teal)
 sign(memoryPost, "LOST MEMORY\n30 light")
-local memoryPrompt = prompt(memoryPost, "Reveal", "Memory")
+local memoryPrompt = prompt(memoryPost, "Focus lantern", "Memory beacon")
+memoryPrompt.HoldDuration = 0.65
 local relic = part("LostClock", Vector3.new(3, 3, 3), Vector3.new(64, 1.5, 8), amber)
 relic.Shape = Enum.PartType.Ball
 relic.CanCollide = false
@@ -129,8 +168,14 @@ local carried: Model? = nil
 local carrierHumanoid: Humanoid? = nil
 local originalSpeed = 16
 local carrierLamp: PointLight? = nil
+local carrierBeam: SpotLight? = nil
+local originalBeamRange = 16
 local originalRange = 15
 local function clearCarry()
+	if carrierBeam then
+		carrierBeam.Range = originalBeamRange
+		carrierBeam = nil
+	end
 	if carrierHumanoid then
 		carrierHumanoid.WalkSpeed = originalSpeed
 		carrierHumanoid = nil
@@ -156,7 +201,7 @@ local function sync(message: string)
 	Art.visible(relicArt, state.carrier == nil and not state.complete)
 	relicPrompt.Enabled = state.carrier == nil and not state.complete
 	extractPrompt.Enabled = state.carrier ~= nil and not state.complete
-	tower.Transparency = if restored > 0 then 0 else 1
+	tower.Transparency = 1
 	tower.CanCollide = restored > 0
 	clock.Transparency = 1
 	Art.visible(towerArt, restored > 0)
@@ -171,20 +216,24 @@ local function sync(message: string)
 end
 
 bridgePrompt.Triggered:Connect(function(player)
-	if not near(player, bridgePost) then
+	if not bridgePrompt.Enabled or not canIlluminate(player, bridgePost) then
 		return
 	end
 	if Rules.illuminate(state, "bridge") then
 		sync("Bridge restored! Cross or follow the wooden path.")
+	else
+		tell(player, "Not enough shared light to restore the bridge.")
 	end
 end)
 
 memoryPrompt.Triggered:Connect(function(player)
-	if not near(player, memoryPost) then
+	if not memoryPrompt.Enabled or not canIlluminate(player, memoryPost) then
 		return
 	end
 	if Rules.illuminate(state, "memory") then
 		sync("A lost memory is revealed. Bring the clock home to keep it.")
+	else
+		tell(player, "Not enough shared light to reveal the memory.")
 	end
 end)
 
@@ -219,6 +268,12 @@ relicPrompt.Triggered:Connect(function(player)
 		originalRange = lamp.Range
 		lamp.Range = originalRange * 0.65
 	end
+	local beam = root:FindFirstChild("LanternBeam")
+	if beam and beam:IsA("SpotLight") then
+		carrierBeam = beam
+		originalBeamRange = beam.Range
+		beam.Range = originalBeamRange * 0.65
+	end
 	sync(player.DisplayName .. " carries the clock. Return to the town bell!")
 end)
 
@@ -240,7 +295,7 @@ extractPrompt.Triggered:Connect(function(player)
 			end
 		end
 		state = Rules.new()
-		sync("Choose: restore the bridge or save light for the lost memory.")
+		sync("Face a beacon and focus your lantern, or follow the free wooden path.")
 	end)
 end)
 
@@ -266,6 +321,15 @@ local function onCharacter(player: Player, character: Model)
 	lamp.Range = 15
 	lamp.Brightness = 2
 	lamp.Parent = root
+	local beam = Instance.new("SpotLight")
+	beam.Name = "LanternBeam"
+	beam.Face = Enum.NormalId.Front
+	beam.Angle = 90
+	beam.Range = 16
+	beam.Color = amber
+	beam.Brightness = 2
+	beam.Shadows = false
+	beam.Parent = root
 	humanoid.Died:Connect(function()
 		drop(player)
 	end)
@@ -284,9 +348,12 @@ local function onPlayer(player: Player)
 end
 
 Players.PlayerAdded:Connect(onPlayer)
-Players.PlayerRemoving:Connect(drop)
+Players.PlayerRemoving:Connect(function(player)
+	lastFeedback[player] = nil
+	drop(player)
+end)
 for _, player in Players:GetPlayers() do
 	onPlayer(player)
 end
 
-sync("Choose: restore the bridge or save light for the lost memory.")
+sync("Face a beacon and focus your lantern, or follow the free wooden path.")
